@@ -1,0 +1,19 @@
+spring:
+  data:
+    mongodb:
+      uri: mongodb://test:test@uuid.us-central1.firestore.goog:443/my-db?loadBalanced=true&tls=true&authMechanism=SCRAM-SHA-256&retryWrites=false
+      database: my-db
+
+logging:
+  level:
+    org.springframework.data.mongodb: DEBUG
+    com.mongodb: DEBUG
+    org.mongodb.driver: DEBUG
+    com.example.firestore: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+# Application specific properties
+app:
+  name: Spring Data Firestore MongoDB Connection Test
+  description: Testing connection to Cloud Firestore using MongoDB compatibility mode
