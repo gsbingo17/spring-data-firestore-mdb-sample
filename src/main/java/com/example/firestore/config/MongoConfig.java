@@ -25,6 +25,12 @@ public class MongoConfig extends AbstractMongoClientConfiguration {
     @Value("${spring.data.mongodb.database}")
     private String databaseName;
 
+    @Value("${spring.data.mongodb.min-connections-per-host}")
+    private int minConnectionsPerHost;
+
+    @Value("${spring.data.mongodb.max-connections-per-host}")
+    private int maxConnectionsPerHost;
+
     @Override
     protected String getDatabaseName() {
         return databaseName;
@@ -36,6 +42,8 @@ public class MongoConfig extends AbstractMongoClientConfiguration {
         logger.info("Creating MongoDB client for Firestore connection...");
         logger.info("Connection URI: {}", mongoUri.replaceAll("://[^@]+@", "://***:***@"));
         logger.info("Database name: {}", databaseName);
+        logger.info("Min connections per host: {}", minConnectionsPerHost);
+        logger.info("Max connections per host: {}", maxConnectionsPerHost);
 
         ConnectionString connectionString = new ConnectionString(mongoUri);
         
@@ -44,11 +52,11 @@ public class MongoConfig extends AbstractMongoClientConfiguration {
                 .applyToConnectionPoolSettings(builder -> 
                     builder.maxConnectionIdleTime(30, TimeUnit.SECONDS)
                            .maxConnectionLifeTime(60, TimeUnit.SECONDS)
-                           .minSize(1)
-                           .maxSize(10))
+                           .minSize(minConnectionsPerHost)
+                           .maxSize(maxConnectionsPerHost))
                 .applyToSocketSettings(builder -> 
-                    builder.connectTimeout(10, TimeUnit.SECONDS)
-                           .readTimeout(30, TimeUnit.SECONDS))
+                    builder.connectTimeout(30, TimeUnit.SECONDS)
+                           .readTimeout(60, TimeUnit.SECONDS))
                 .build();
 
         MongoClient client = MongoClients.create(settings);

@@ -1,8 +1,10 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://test:test@uuid.us-central1.firestore.goog:443/my-db?loadBalanced=true&tls=true&authMechanism=SCRAM-SHA-256&retryWrites=false
+      uri: mongodb://test:test@686957fa-d8c9-4ce3-9beb-d32a682acc23.us-central1.firestore.goog:443/my-db?loadBalanced=true&tls=true&authMechanism=SCRAM-SHA-256&retryWrites=false&connectTimeoutMS=30000&serverSelectionTimeoutMS=10000&socketTimeoutMS=60000
       database: my-db
+      min-connections-per-host: 10
+      max-connections-per-host: 100
 
 logging:
   level:

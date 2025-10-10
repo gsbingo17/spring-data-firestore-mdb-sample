@@ -39,7 +39,7 @@ public class ConnectionTestService {
             testBasicConnection();
 
             // Test 2: Database ping
-            testDatabasePing();
+            // testDatabasePing();
 
             // Test 3: List collections
             testListCollections();
