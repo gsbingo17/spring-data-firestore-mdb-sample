@@ -9,9 +9,11 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableMongoRepositories
+@EnableScheduling
 public class FirestoreMongoApplication implements CommandLineRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(FirestoreMongoApplication.class);
@@ -42,6 +44,21 @@ public class FirestoreMongoApplication implements CommandLineRunner {
         
         logger.info("=================================================");
         logger.info("Application startup completed successfully!");
+        logger.info("Continuous monitoring is now active...");
+        logger.info("Application will keep running to monitor connections...");
         logger.info("=================================================");
+        
+        // Keep the application running
+        synchronized (this) {
+            while (true) {
+                try {
+                    this.wait();
+                } catch (InterruptedException e) {
+                    logger.info("Application interrupted, shutting down...");
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }
     }
 }

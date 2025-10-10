@@ -13,9 +13,18 @@ logging:
     org.mongodb.driver: DEBUG
     com.example.firestore: INFO
   pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/firestore-mongodb-connection.log
+    max-size: 100MB
+    max-history: 10
 
 # Application specific properties
 app:
   name: Spring Data Firestore MongoDB Connection Test
   description: Testing connection to Cloud Firestore using MongoDB compatibility mode
+  monitoring:
+    query-interval: 1000  # 1 second in milliseconds
+    test-collection: "monitoring_test"
+    enable-continuous-monitoring: true

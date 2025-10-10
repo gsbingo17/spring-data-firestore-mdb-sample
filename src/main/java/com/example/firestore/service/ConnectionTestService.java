@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -28,6 +29,16 @@ public class ConnectionTestService {
 
     @Value("${spring.data.mongodb.database}")
     private String databaseName;
+
+    @Value("${app.monitoring.test-collection}")
+    private String testCollection;
+
+    @Value("${app.monitoring.enable-continuous-monitoring}")
+    private boolean enableContinuousMonitoring;
+
+    private long queryCount = 0;
+    private long successCount = 0;
+    private long failureCount = 0;
 
     public void testConnection() {
         logger.info("=================================================");
@@ -146,5 +157,46 @@ public class ConnectionTestService {
             logger.error("❌ Document operations test failed: {}", e.getMessage());
             throw e;
         }
+    }
+
+    @Scheduled(fixedRate = 1000) // Run every 1 second
+    public void continuousConnectionMonitoring() {
+        if (!enableContinuousMonitoring) {
+            return;
+        }
+
+        queryCount++;
+        long startTime = System.currentTimeMillis();
+        
+        try {
+            // Simple collection query - count documents
+            long count = mongoTemplate.getCollection(testCollection).countDocuments();
+            long duration = System.currentTimeMillis() - startTime;
+            successCount++;
+            
+            // Log every 10th query for less verbose output, but log all failures
+            if (queryCount % 10 == 0) {
+                logger.info("Query #{}: Collection '{}' count={}, duration={}ms, success_rate={}/{}", 
+                    queryCount, testCollection, count, duration, successCount, queryCount);
+            }
+            
+        } catch (Exception e) {
+            long duration = System.currentTimeMillis() - startTime;
+            failureCount++;
+            
+            logger.error("Query #{}: FAILED after {}ms - {}, success_rate={}/{}", 
+                queryCount, duration, e.getMessage(), successCount, queryCount);
+            
+            // Log full stack trace for the first few failures or every 10th failure
+            if (failureCount <= 3 || failureCount % 10 == 0) {
+                logger.error("Full error details:", e);
+            }
+        }
+    }
+
+    public void logConnectionStats() {
+        logger.info("Connection Statistics: Total queries={}, Successes={}, Failures={}, Success rate={}%", 
+            queryCount, successCount, failureCount, 
+            queryCount > 0 ? (successCount * 100 / queryCount) : 0);
     }
 }
